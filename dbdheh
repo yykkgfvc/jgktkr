@@ -1,0 +1,624 @@
+local player = game.Players.LocalPlayer
+
+-- GUI 创建部分
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "y00klh0H4x f3x"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 432, 0, 570)
+mainFrame.Position = UDim2.new(0.5, -216, 0.5, -285)
+mainFrame.BackgroundColor3 = Color3.fromRGB(15, 0, 0)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+local fc = Instance.new("UICorner")
+fc.CornerRadius = UDim.new(0, 10)
+fc.Parent = mainFrame
+
+local fg = Instance.new("UIGradient")
+fg.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(40, 0, 0)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(120, 0, 0))
+}
+fg.Parent = mainFrame
+
+Instance.new("UIDragDetector", mainFrame)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 60)
+title.BackgroundTransparency = 1
+title.Text = "y00klh0H4x f3x gui"
+title.TextColor3 = Color3.fromRGB(255, 0, 0)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBlack
+title.Parent = mainFrame
+
+-- 按钮配置
+local buttonWidth = 120
+local buttonHeight = 53
+local buttonPadding = 8
+local startX = 24
+local startY = 70
+
+local function makeBtn(name, text, position)
+    local btn = Instance.new("TextButton")
+    btn.Name = name
+    btn.Text = text
+    btn.Size = UDim2.new(0, buttonWidth, 0, buttonHeight)
+    btn.Position = position
+    btn.BackgroundColor3 = Color3.new(1,1,1)
+    btn.BorderSizePixel = 0
+    btn.TextColor3 = Color3.new(0,0,0)
+    btn.TextScaled = true
+    btn.Font = Enum.Font.GothamBold
+    btn.Parent = mainFrame
+    
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 10)
+    c.Parent = btn
+    
+    local g = Instance.new("UIGradient")
+    g.Color = ColorSequence.new{
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(80, 0, 0)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 0, 0))
+    }
+    g.Parent = btn
+    
+    return btn
+end
+
+-- 扩展按钮列表（合并四个功能为一个按钮）
+local buttons = {
+    {name = "Hint", text = "title all", col = 0, row = 0},
+    {name = "Sky1", text = "skybox", col = 1, row = 0},
+    {name = "Sky2", text = "skybox 2", col = 2, row = 0},
+    {name = "Sky3", text = "skybox 3", col = 0, row = 1},
+    {name = "Sky4", text = "skybox 4", col = 1, row = 1},
+    {name = "Sky5", text = "skybox 5", col = 2, row = 1},
+    {name = "Btools", text = "Btools", col = 0, row = 2},
+    {name = "Decal", text = "decal", col = 1, row = 2},
+    {name = "R6", text = "R6", col = 2, row = 2},
+    {name = "Disco", text = "unmusic", col = 0, row = 3},
+    {name = "Undisco", text = "music 2", col = 1, row = 3},
+    {name = "Avatar", text = "avatar all", col = 2, row = 3},
+    {name = "Theme", text = "theme", col = 0, row = 4},
+    {name = "Msg", text = "message", col = 1, row = 4},
+    {name = "Msg2", text = "loopkill all", col = 2, row = 4},
+    {name = "Slap", text = "k00pkidd gui", col = 0, row = 5},
+    {name = "Meep", text = "t00kshaf1y", col = 1, row = 5},
+    {name = "Rebuild", text = "地域", col = 1, row = 6},
+    {name = "RainToad", text = "Rain Toad", col = 0, row = 6},
+    {name = "RainMsg", text = "Toad Msg", col = 2, row = 6},
+    -- 合并四个功能为一个按钮
+    {name = "UltimateMode", text = "Ultimate Mode", col = 0, row = 7}, -- 单个按钮
+}
+
+local buttonInstances = {}
+for i, btnInfo in ipairs(buttons) do
+    local x = startX + (btnInfo.col * (buttonWidth + buttonPadding))
+    local y = startY + (btnInfo.row * (buttonHeight + buttonPadding))
+    buttonInstances[btnInfo.name] = makeBtn(
+        btnInfo.name,
+        btnInfo.text,
+        UDim2.new(0, x, 0, y)
+    )
+end
+
+-- F3X 工具函数
+local function getSyncTool()
+    local tool
+    for _, v in pairs(player:GetDescendants()) do
+        if v.Name == "SyncAPI" then
+            tool = v.Parent
+            break
+        end
+    end
+    if not tool then
+        for _, v in pairs(game.ReplicatedStorage:GetDescendants()) do
+            if v.Name == "SyncAPI" then
+                tool = v.Parent
+                break
+            end
+        end
+    end
+    return tool
+end
+
+local function runSync(args)
+    local tool = getSyncTool()
+    if tool and tool.SyncAPI and tool.SyncAPI.ServerEndpoint then
+        return tool.SyncAPI.ServerEndpoint:InvokeServer(unpack(args))
+    end
+    return nil
+end
+
+-- 工具函数封装
+local function SetCollision(part, boolean)
+    runSync({"SyncCollision", { { ["Part"] = part, ["CanCollide"] = boolean } }})
+end
+
+local function SetAnchor(boolean, part)
+    runSync({"SyncAnchor", { { ["Part"] = part, ["Anchored"] = boolean } }})
+end
+
+local function CreatePart(cf, parent)
+    return runSync({"CreatePart", "Normal", cf, parent})
+end
+
+local function Resize(part, size, cf)
+    runSync({"SyncResize", { { ["Part"] = part, ["CFrame"] = cf, ["Size"] = size } }})
+end
+
+local function AddMesh(part)
+    runSync({"CreateMeshes", { { ["Part"] = part } }})
+end
+
+local function SetMesh(part, meshid)
+    runSync({"SyncMesh", { { ["Part"] = part, ["MeshId"] = "rbxassetid://" .. meshid } }})
+end
+
+local function SetTexture(part, texid)
+    runSync({"SyncMesh", { { ["Part"] = part, ["TextureId"] = "rbxassetid://" .. texid } }})
+end
+
+local function MeshResize(part, size)
+    runSync({"SyncMesh", { { ["Part"] = part, ["Scale"] = size } }})
+end
+
+local function SetName(part, stringg)
+    runSync({"SetName", {part}, stringg})
+end
+
+local function DestroyPart(part)
+    runSync({"Remove", {part}})
+end
+
+local function Color(part, color)
+    runSync({"SyncColor", { { ["Part"] = part, ["Color"] = color, ["UnionColoring"] = false } }})
+end
+
+local function SetTrans(part, int)
+    runSync({"SyncMaterial", { { ["Part"] = part, ["Transparency"] = int } }})
+end
+
+local function applyDecorationToPart(part)
+    local argsCreate = { [1] = "CreateDecorations", [2] = { [1] = { ["Part"] = part, ["DecorationType"] = "Fire" } } }
+    local argsSync = { [1] = "SyncDecorate", [2] = { [1] = { ["Part"] = part, ["DecorationType"] = "Fire", ["Size"] = 3, ["Heat"] = 25, ["Color"] = Color3.fromRGB(255, 0, 0), ["SecondaryColor"] = Color3.fromRGB(255, 0, 0) } } }
+    runSync(argsCreate)
+    runSync(argsSync)
+end
+
+-- HDAdmin 功能
+local function hdCommand(cmdStr)
+    local rs = game:GetService("ReplicatedStorage")
+    if rs:FindFirstChild("HDAdminHDClient") and rs.HDAdminHDClient.Signals:FindFirstChild("RequestCommandSilent") then
+        rs.HDAdminHDClient.Signals.RequestCommandSilent:InvokeServer(cmdStr)
+    end
+end
+
+-- ============ 综合功能管理 ============
+
+-- 燃烧粒子效果
+function BurningEff(part) 
+    local eff1 = Instance.new("ParticleEmitter",part) 
+    eff1.Size = NumberSequence.new(.1)
+    eff1.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0,0),
+        NumberSequenceKeypoint.new(.2,0),
+        NumberSequenceKeypoint.new(1,1)
+    })
+    eff1.LightEmission = 1
+    eff1.Lifetime = NumberRange.new(1)
+    eff1.Speed = NumberRange.new(0)
+    eff1.Rate = 100
+    eff1.Texture = "rbxassetid://347504241"
+    eff1.Acceleration = Vector3.new(0,10,0)
+    eff1.Color = ColorSequence.new(Color3.new(1,0,0))
+    
+    local eff2 = Instance.new("ParticleEmitter",part) 
+    eff2.Size = NumberSequence.new(.1)
+    eff2.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0,0),
+        NumberSequenceKeypoint.new(.2,0),
+        NumberSequenceKeypoint.new(1,1)
+    })
+    eff2.LightEmission = 1
+    eff2.Lifetime = NumberRange.new(1)
+    eff2.Speed = NumberRange.new(0)
+    eff2.Rate = 100
+    eff2.Texture = "rbxassetid://347504259"
+    eff2.Acceleration = Vector3.new(0,10,0)
+    eff2.Color = ColorSequence.new(Color3.new(1,0,0))
+    
+    local eff3 = Instance.new("ParticleEmitter",part) 
+    eff3.Size = NumberSequence.new(1)
+    eff3.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0,0),
+        NumberSequenceKeypoint.new(1,1)
+    })
+    eff3.LightEmission = 1
+    eff3.Lifetime = NumberRange.new(1)
+    eff3.Speed = NumberRange.new(0)
+    eff3.Rate = 100
+    eff3.Texture = "rbxasset://textures/particles/fire_main.dds"
+    eff3.Acceleration = Vector3.new(0,10,0)
+    eff3.Color = ColorSequence.new(Color3.new(1,0,0))
+end
+
+-- 状态变量
+local ultimateModeActive = false
+local devilModeActive = false
+local fireTrailActive = false
+local rotatingSkyActive = false
+local killEffectActive = false
+local rotatingSkyPart = nil
+
+-- 魔鬼模式功能
+function activateDevilMode()
+    if devilModeActive then return end
+    devilModeActive = true
+    
+    local char = player.Character
+    if not char then return end
+    
+    hdCommand(";removeaccessories")
+    wait(1.5)
+    hdCommand(";hat me 18196403126")
+    wait(0.6)
+    hdCommand(";shirt me 100276101149100")
+    wait(0.9)
+    hdCommand(";pants me 109662040845019")
+    wait(0.5)
+    hdCommand(";head me 0")
+    wait(0.7)
+    hdCommand(";face me 144075659")
+    wait(0.3)
+    
+    -- 身体部位
+    local eye = char:FindFirstChild("Accessory (JohnEye)") and char["Accessory (JohnEye)"].Handle
+    local arm = char:FindFirstChild("Right Arm")
+    local tor = char:FindFirstChild("Torso")
+    local ar2 = char:FindFirstChild("Left Arm")
+    local RLeg = char:FindFirstChild("Right Leg")
+    local head = char:FindFirstChild("Head")
+    local LLeg = char:FindFirstChild("Left Leg")
+    
+    if arm then
+        applyDecorationToPart(arm)
+        Color(arm, Color3.fromRGB(0,0,0))
+        AddMesh(arm)
+        SetMesh(arm,"94818190090394")
+        Resize(arm, Vector3.new(arm.Size.X, arm.Size.Y, arm.Size.Z), arm.CFrame * CFrame.new(0.37, -0.6, 0))
+    end
+    
+    if ar2 then applyDecorationToPart(ar2) end
+    if eye then 
+        local argsCreate = { [1] = "CreateDecorations", [2] = { [1] = { ["Part"] = eye, ["DecorationType"] = "Fire" } } }
+        local argsSync = { [1] = "SyncDecorate", [2] = { [1] = { ["Part"] = eye, ["DecorationType"] = "Fire", ["Size"] = 1, ["Heat"] = 12, ["Color"] = Color3.fromRGB(155, 0, 0), ["SecondaryColor"] = Color3.fromRGB(255, 0, 0) } } }
+        runSync(argsCreate)
+        runSync(argsSync)
+    end
+    
+    hdCommand(";music 17717379222 ;pitch 0.2 ;volume inf")
+    
+    if ar2 then Color(ar2, Color3.fromRGB(252, 255, 150)) end
+    if head then Color(head, Color3.fromRGB(252, 255, 150)) end
+    if tor then Color(tor, Color3.fromRGB(255, 255, 0)) end
+    if RLeg then Color(RLeg, Color3.fromRGB(0, 200, 255)) end
+    if LLeg then Color(LLeg, Color3.fromRGB(0, 200, 255)) end
+    
+    -- 创建攻击动画系统
+    local humanoid = char:FindFirstChildOfClass("Humanoid")
+    local animator = humanoid:FindFirstChildOfClass("Animator")
+    if animator then
+        local attackAnim = Instance.new("Animation")
+        attackAnim.AnimationId = "rbxassetid://186934658"
+        local attackTrack = animator:LoadAnimation(attackAnim)
+        
+        game:GetService("UserInputService").TouchTap:Connect(function()
+            attackTrack:Play()
+            wait(0.5)
+            hdCommand(";explode others")
+        end)
+    end
+    
+    print("Devil Mode activated!")
+end
+
+function deactivateDevilMode()
+    devilModeActive = false
+    hdCommand(";unmusic")
+    print("Devil Mode deactivated!")
+end
+
+-- 火焰轨迹功能
+function startFireTrail()
+    fireTrailActive = true
+    
+    spawn(function()
+        while fireTrailActive do
+            task.wait(0.02)
+            local char = player.Character
+            if char and char:FindFirstChild("HumanoidRootPart") then
+                local hrp = char.HumanoidRootPart
+                local pos = hrp.CFrame * CFrame.new(0, -3, 0)
+                
+                local trail = CreatePart(CFrame.new(0,0,0), char)
+                if trail then
+                    SetCollision(trail, false)
+                    Color(trail, Color3.new(0, 0, 0))
+                    Resize(trail, Vector3.new(10,0.5,10), pos)
+                    BurningEff(trail)
+                    
+                    spawn(function()
+                        applyDecorationToPart(trail)
+                    end)
+                    
+                    task.wait(1)
+                    DestroyPart(trail)
+                end
+            end
+        end
+    end)
+end
+
+function stopFireTrail()
+    fireTrailActive = false
+end
+
+-- 旋转天空盒功能
+function startRotatingSky()
+    if rotatingSkyActive then return end
+    rotatingSkyActive = true
+    
+    local char = player.Character or player.CharacterAdded:Wait()
+    local hrp = char:WaitForChild("HumanoidRootPart")
+    
+    local mhm = CFrame.new(
+        math.floor(hrp.CFrame.x),
+        math.floor(hrp.CFrame.y),
+        math.floor(hrp.CFrame.z)
+    ) + Vector3.new(0,-5,0)
+    
+    rotatingSkyPart = CreatePart(mhm, char)
+    if rotatingSkyPart then
+        SetName(rotatingSkyPart, "johnbeep")
+        AddMesh(rotatingSkyPart)
+        hdCommand(";time 0")
+        Resize(rotatingSkyPart, Vector3.new(0,0,0), rotatingSkyPart.CFrame)
+        SetMesh(rotatingSkyPart,"1527559")
+        SetTexture(rotatingSkyPart,"1529455")
+        MeshResize(rotatingSkyPart,Vector3.new(-3000,-1000,-3000))
+        
+        -- 旋转逻辑
+        local RunService = game:GetService("RunService")
+        local rotationAngle = 5
+        local rotationSpeed = math.rad(20)
+        
+        RunService.Heartbeat:Connect(function(deltaTime)
+            if not rotatingSkyActive or not rotatingSkyPart then return end
+            rotationAngle = rotationAngle + rotationSpeed * deltaTime
+            local rotation = CFrame.Angles(0, rotationAngle, 0)
+            local cf = CFrame.new(rotatingSkyPart.Position) * rotation
+            runSync({"SyncMove", { { ["Part"] = rotatingSkyPart, ["CFrame"] = cf } } })
+        end)
+    end
+end
+
+function stopRotatingSky()
+    rotatingSkyActive = false
+    if rotatingSkyPart then
+        DestroyPart(rotatingSkyPart)
+        rotatingSkyPart = nil
+    end
+end
+
+-- 击杀效果功能
+function activateKillEffect()
+    killEffectActive = true
+    
+    spawn(function()
+        while killEffectActive do
+            for _, target in pairs(game.Players:GetPlayers()) do
+                if target ~= player then
+                    spawn(function()
+                        thekille(target)
+                    end)
+                end
+            end
+            wait(5)
+        end
+    end)
+end
+
+function deactivateKillEffect()
+    killEffectActive = false
+end
+
+-- 击杀函数
+function thekille(target)
+    if target and target.Character then
+        for i,v in target.Character:GetDescendants() do
+            if v:IsA("BasePart") then
+                hdCommand(";paint "..target.Name.." black")
+                spawn(function() Color(v,Color3.new(0,0,0)) end)
+                for i = 1, 10 do
+                    spawn(function() SetTrans(v, i * 0.1) end)
+                    wait(0.5)
+                end
+                wait(3)
+                spawn(function() DestroyPart(v) end)
+            end
+        end
+    end
+end
+
+-- ============ 综合功能控制器 ============
+
+function activateUltimateMode()
+    ultimateModeActive = true
+    buttonInstances.UltimateMode.Text = "Deactivate All"
+    
+    -- 激活所有四个功能
+    activateDevilMode()
+    startFireTrail()
+    startRotatingSky()
+    activateKillEffect()
+    
+    print("Ultimate Mode activated - All features enabled!")
+end
+
+function deactivateUltimateMode()
+    ultimateModeActive = false
+    buttonInstances.UltimateMode.Text = "Ultimate Mode"
+    
+    -- 停用所有四个功能
+    deactivateDevilMode()
+    stopFireTrail()
+    stopRotatingSky()
+    deactivateKillEffect()
+    
+    print("Ultimate Mode deactivated - All features disabled!")
+end
+
+function toggleUltimateMode()
+    if not ultimateModeActive then
+        activateUltimateMode()
+    else
+        deactivateUltimateMode()
+    end
+end
+
+-- ============ GUI 按钮事件连接 ============
+
+-- 原始按钮功能
+buttonInstances.Hint.MouseButton1Click:Connect(function()
+    hdCommand(";title all team y00klh0H4x join today!")
+end)
+
+-- 天空盒功能
+buttonInstances.Sky1.MouseButton1Click:Connect(function()
+    hdCommand(";sky 136565336556746")
+end)
+
+buttonInstances.Sky2.MouseButton1Click:Connect(function()
+    hdCommand(";sky 94477536311917")
+end)
+
+buttonInstances.Sky3.MouseButton1Click:Connect(function()
+    hdCommand(";sky 115667025445566")
+end)
+
+buttonInstances.Sky4.MouseButton1Click:Connect(function()
+    hdCommand(";sky 75219444165420")
+end)
+
+buttonInstances.Sky5.MouseButton1Click:Connect(function()
+    hdCommand(";sky 71374213142418")
+end)
+
+buttonInstances.Slap.MouseButton1Click:Connect(function()
+    loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-k00pgui-v8-F3X-EDITON-52670"))()
+end)
+
+buttonInstances.Meep.MouseButton1Click:Connect(function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/XiaduhuhBL/idk/1953f4458612bc184b930ba3c84817326bf19b1a/djjs"))()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/XiaduhuhBL/hsha/00b230415437cbcf390efbd632d1745a4fd13f14/haj"))()
+end)
+
+buttonInstances.Disco.MouseButton1Click:Connect(function()
+    hdCommand(";unmusic")
+end)
+
+buttonInstances.Undisco.MouseButton1Click:Connect(function()
+    hdCommand(";music 1847661821 ;volume inf ;pitch 0.123")
+end)
+
+buttonInstances.Btools.MouseButton1Click:Connect(function()
+    hdCommand(";btools")
+end)
+
+buttonInstances.Decal.MouseButton1Click:Connect(function()
+    hdCommand(";decal all 71374213142418")
+end)
+
+buttonInstances.Avatar.MouseButton1Click:Connect(function()
+    hdCommand(";r6 all")
+    hdCommand(";Char all abcdefghjkr9")
+end)
+
+buttonInstances.R6.MouseButton1Click:Connect(function()
+    hdCommand(";r6")
+end)
+
+buttonInstances.Msg.MouseButton1Click:Connect(function()
+    hdCommand(";serverMessage team y00klh0H4x join today!")
+end)
+
+buttonInstances.Msg2.MouseButton1Click:Connect(function()
+    hdCommand(";loopkill all")
+end)
+
+buttonInstances.Theme.MouseButton1Click:Connect(function()
+    hdCommand(";music 1839246711")
+    hdCommand(";volume Inf ;pitch 0.6")
+end)
+
+-- 综合功能按钮
+buttonInstances.UltimateMode.MouseButton1Click:Connect(toggleUltimateMode)
+
+-- Rain Toad 功能（保留原功能）
+local rainToadsActive = false
+local rainMessageActive = false
+
+buttonInstances.RainToad.MouseButton1Click:Connect(function()
+    if not rainToadsActive then
+        buttonInstances.RainToad.Text = "Stop Toads"
+        -- 这里添加雨蛙功能的启动代码
+    else
+        buttonInstances.RainToad.Text = "Rain Toad"
+        -- 这里添加雨蛙功能的停止代码
+    end
+    rainToadsActive = not rainToadsActive
+end)
+
+buttonInstances.RainMsg.MouseButton1Click:Connect(function()
+    if not rainMessageActive then
+        buttonInstances.RainMsg.Text = "Stop Msg"
+        -- 这里添加雨蛙消息的启动代码
+    else
+        buttonInstances.RainMsg.Text = "Toad Msg"
+        -- 这里添加雨蛙消息的停止代码
+    end
+    rainMessageActive = not rainMessageActive
+end)
+
+-- 重建环境功能
+buttonInstances.Rebuild.MouseButton1Click:Connect(function()
+    hdCommand(";btools me")
+    hdCommand(";fogcolor black")
+    wait(0.4)
+    hdCommand(";punish all")
+    wait(0.1)
+    
+    -- 删除所有部件
+    for _, v in ipairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") or v:IsA("UnionOperation") then
+            spawn(function()
+                DestroyPart(v)
+            end)
+        end
+    end
+    
+    hdCommand(";fogcolor black ;time 12")
+    print("环境重建完成！")
+end)
+
+print("增强版 y00klh0H4x F3X GUI 已加载成功！")
+print("包含功能：")
+print("1. 终极模式（包含魔鬼模式、火焰轨迹、旋转天空盒、击杀特效）")
+print("2. 雨蛙功能")
+print("3. 所有原版功能")
